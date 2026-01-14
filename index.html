@@ -1,0 +1,923 @@
+import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  Globe,
+  ShieldCheck,
+  LineChart,
+  Handshake,
+  Building2,
+  Key,
+  Wrench,
+  FileText,
+  Banknote,
+  ArrowRight,
+  Search,
+  MapPin,
+  Check,
+  ChevronDown,
+} from "lucide-react";
+
+// Optional shadcn/ui components (available in this environment)
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+
+/**
+ * Single-file marketing site for a global real-estate intelligence + execution + asset management platform.
+ * - Tailwind for styling
+ * - Framer Motion for subtle animations
+ * - No backend wired; CTAs are placeholders
+ */
+
+const brand = {
+  name: "XXXXXXX",
+  tagline: "Build and manage a global real-estate portfolio from one platform",
+  subtagline:
+    "Discover investment-grade properties worldwide, execute through trusted local brokers, and manage assets end-to-end—from rent to resale.",
+};
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0 },
+};
+
+function SectionTitle({ eyebrow, title, subtitle }) {
+  return (
+    <div className="mx-auto max-w-3xl text-center">
+      {eyebrow ? (
+        <div className="mb-3 flex items-center justify-center gap-2">
+          <Badge variant="secondary" className="rounded-full px-3 py-1">
+            {eyebrow}
+          </Badge>
+        </div>
+      ) : null}
+      <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">{title}</h2>
+      {subtitle ? (
+        <p className="mt-3 text-base md:text-lg text-muted-foreground">{subtitle}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function Pill({ icon: Icon, label }) {
+  return (
+    <div className="inline-flex items-center gap-2 rounded-full border bg-background/60 px-3 py-1 text-sm">
+      <Icon className="h-4 w-4" />
+      <span className="text-foreground/90">{label}</span>
+    </div>
+  );
+}
+
+function Stat({ value, label }) {
+  return (
+    <div className="rounded-2xl border bg-background/60 p-4 text-left">
+      <div className="text-2xl font-semibold tracking-tight">{value}</div>
+      <div className="mt-1 text-sm text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+function FeatureCard({ icon: Icon, title, desc, bullets }) {
+  return (
+    <Card className="rounded-2xl shadow-sm">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-background">
+            <Icon className="h-5 w-5" />
+          </span>
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-0">
+        <p className="text-sm text-muted-foreground">{desc}</p>
+        {bullets?.length ? (
+          <ul className="mt-4 space-y-2 text-sm">
+            {bullets.map((b) => (
+              <li key={b} className="flex gap-2">
+                <Check className="mt-0.5 h-4 w-4 flex-none" />
+                <span className="text-foreground/90">{b}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+function PricingCard({ name, price, note, features, cta, highlight }) {
+  return (
+    <Card
+      className={
+        "rounded-2xl shadow-sm " +
+        (highlight ? "border-foreground/40 ring-1 ring-foreground/20" : "")
+      }
+    >
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base">{name}</CardTitle>
+          {highlight ? (
+            <Badge className="rounded-full">Most popular</Badge>
+          ) : null}
+        </div>
+        <div className="mt-2">
+          <div className="text-3xl font-semibold tracking-tight">{price}</div>
+          {note ? <div className="mt-1 text-sm text-muted-foreground">{note}</div> : null}
+        </div>
+      </CardHeader>
+      <CardContent>
+        <ul className="space-y-2 text-sm">
+          {features.map((f) => (
+            <li key={f} className="flex gap-2">
+              <Check className="mt-0.5 h-4 w-4 flex-none" />
+              <span className="text-foreground/90">{f}</span>
+            </li>
+          ))}
+        </ul>
+        <Button className="mt-6 w-full rounded-2xl" variant={highlight ? "default" : "secondary"}>
+          {cta}
+          <ArrowRight className="ml-2 h-4 w-4" />
+        </Button>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Fees for deal origination and asset management can be structured per market and service scope.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TopNav({ onJump }) {
+  const links = [
+    { id: "how", label: "How it works" },
+    { id: "features", label: "Product" },
+    { id: "asset", label: "Asset management" },
+    { id: "pricing", label: "Pricing" },
+    { id: "faq", label: "FAQ" },
+  ];
+
+  return (
+    <div className="sticky top-0 z-40 border-b bg-background/70 backdrop-blur supports-[backdrop-filter]:bg-background/50">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-2">
+          <div className="h-9 w-9 rounded-2xl border bg-background flex items-center justify-center">
+            <Globe className="h-5 w-5" />
+          </div>
+          <div className="leading-tight">
+            <div className="font-semibold tracking-tight">{brand.name}</div>
+            <div className="text-xs text-muted-foreground">Global real-estate portfolios</div>
+          </div>
+        </div>
+
+        <div className="hidden md:flex items-center gap-1">
+          {links.map((l) => (
+            <Button
+              key={l.id}
+              variant="ghost"
+              className="rounded-xl"
+              onClick={() => onJump(l.id)}
+            >
+              {l.label}
+            </Button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" className="rounded-2xl hidden sm:inline-flex" onClick={() => onJump("pricing")}>
+            Request access
+          </Button>
+          <Button className="rounded-2xl" onClick={() => onJump("hero")}
+          >
+            Explore
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Hero({ onJump }) {
+  const pills = [
+    { icon: LineChart, label: "Goal-based discovery" },
+    { icon: Handshake, label: "Local broker execution" },
+    { icon: Key, label: "Buy → Rent → Resell" },
+    { icon: ShieldCheck, label: "Trusted workflows" },
+  ];
+
+  return (
+    <section id="hero" className="relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-24 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-foreground/5 blur-3xl" />
+        <div className="absolute -bottom-20 right-[-6rem] h-72 w-72 rounded-full bg-foreground/5 blur-3xl" />
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
+        <motion.div
+          initial="hidden"
+          animate="show"
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}
+          className="grid gap-10 md:grid-cols-2 md:items-center"
+        >
+          <motion.div variants={fadeUp}>
+            <Badge variant="secondary" className="rounded-full px-3 py-1">
+              For high-net-worth investors
+            </Badge>
+            <h1 className="mt-4 text-3xl md:text-5xl font-semibold tracking-tight">
+              {brand.tagline}
+            </h1>
+            <p className="mt-4 text-base md:text-lg text-muted-foreground">{brand.subtagline}</p>
+
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <Button className="rounded-2xl" onClick={() => onJump("pricing")}>
+                Request access
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+              <Button variant="secondary" className="rounded-2xl" onClick={() => onJump("how")}>
+                See how it works
+              </Button>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              {pills.map((p) => (
+                <Pill key={p.label} icon={p.icon} label={p.label} />
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div variants={fadeUp} className="relative">
+            <Card className="rounded-3xl border bg-background/70 backdrop-blur shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Search className="h-4 w-4" />
+                  Find opportunities by investment goals
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <div className="text-xs text-muted-foreground">Target yield</div>
+                    <div className="rounded-2xl border p-3">
+                      <div className="text-sm font-medium">4–7% net</div>
+                      <div className="text-xs text-muted-foreground">After costs & taxes</div>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="text-xs text-muted-foreground">Risk profile</div>
+                    <div className="rounded-2xl border p-3">
+                      <div className="text-sm font-medium">Core / Core+</div>
+                      <div className="text-xs text-muted-foreground">Low vacancy focus</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <div className="text-xs text-muted-foreground">Markets</div>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        "Lisbon",
+                        "Madrid",
+                        "Dubai",
+                        "Miami",
+                        "London",
+                        "Singapore",
+                      ].map((m) => (
+                        <Badge key={m} variant="outline" className="rounded-full">
+                          <MapPin className="mr-1 h-3.5 w-3.5" />
+                          {m}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="text-xs text-muted-foreground">Strategy</div>
+                    <div className="rounded-2xl border p-3">
+                      <div className="text-sm font-medium">Rent-ready residential</div>
+                      <div className="text-xs text-muted-foreground">Stabilized cashflow</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border bg-background p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-sm font-medium">Shortlist (example)</div>
+                      <div className="text-xs text-muted-foreground">Screened by liquidity, taxes, and ops</div>
+                    </div>
+                    <Button size="sm" className="rounded-xl">
+                      View
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="mt-3 grid gap-2">
+                    {[
+                      { t: "T2 — Central", s: "6.1% est. net yield" },
+                      { t: "T1 — Near transit", s: "High occupancy market" },
+                      { t: "Serviced studio", s: "Managed lease option" },
+                    ].map((x) => (
+                      <div key={x.t} className="flex items-center justify-between rounded-xl border px-3 py-2">
+                        <div className="text-sm">{x.t}</div>
+                        <div className="text-xs text-muted-foreground">{x.s}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </motion.div>
+
+        <div className="mt-10 grid gap-3 sm:grid-cols-3">
+          <Stat value="Goal-first" label="Discovery starts from risk/return objectives" />
+          <Stat value="Local execution" label="We connect you with vetted brokers to close" />
+          <Stat value="Lifecycle" label="Asset management from rent to resale" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HowItWorks() {
+  const steps = [
+    {
+      icon: LineChart,
+      title: "Set your investment goals",
+      desc: "Define yield, appreciation, risk, liquidity, and constraints (markets, taxes, financing, time horizon).",
+    },
+    {
+      icon: Globe,
+      title: "Discover globally with intelligence",
+      desc: "Compare opportunities across markets with standardized metrics and operational friction scoring.",
+    },
+    {
+      icon: Handshake,
+      title: "Execute locally with trusted partners",
+      desc: "When you’re ready, we connect you to vetted brokers/sellers to transact efficiently.",
+    },
+    {
+      icon: Building2,
+      title: "Manage the asset end-to-end",
+      desc: "Optional full-service management: tenant relations, rent, maintenance, compliance, oversight.",
+    },
+    {
+      icon: Key,
+      title: "Exit via resale on the platform",
+      desc: "List and sell again with market intelligence, documentation readiness, and broker execution.",
+    },
+  ];
+
+  return (
+    <section id="how" className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <SectionTitle
+          eyebrow="How it works"
+          title="A simple workflow—from portfolio goals to real-world execution"
+          subtitle="We combine discovery, execution, and ongoing operations so international investing feels local."
+        />
+
+        <div className="mt-10 grid gap-4 md:grid-cols-5">
+          {steps.map((s, idx) => (
+            <motion.div
+              key={s.title}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.4, delay: idx * 0.05 }}
+            >
+              <Card className="rounded-2xl h-full">
+                <CardHeader>
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-background">
+                      <s.icon className="h-5 w-5" />
+                    </span>
+                    <span className="leading-tight">{s.title}</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <p className="text-sm text-muted-foreground">{s.desc}</p>
+                  <div className="mt-4 text-xs text-muted-foreground">Step {idx + 1}</div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Product() {
+  const features = [
+    {
+      icon: LineChart,
+      title: "Market intelligence",
+      desc: "Standardized cross-country comparisons so you can evaluate like-for-like.",
+      bullets: [
+        "Net yield & total return ranges",
+        "Local taxes & friction signals",
+        "Liquidity & exit timing indicators",
+      ],
+    },
+    {
+      icon: Search,
+      title: "Goal-based discovery",
+      desc: "Start from objectives, not from listings. Build a shortlist that fits your strategy.",
+      bullets: [
+        "Strategy filters (core/core+, value-add)",
+        "Risk alignment & constraints",
+        "Portfolio view across countries",
+      ],
+    },
+    {
+      icon: Handshake,
+      title: "Execution network",
+      desc: "Connect with vetted brokers/sellers to transact locally with accountability.",
+      bullets: [
+        "Verified local partners",
+        "Due diligence readiness",
+        "Transaction coordination workflows",
+      ],
+    },
+    {
+      icon: ShieldCheck,
+      title: "Trust & governance",
+      desc: "Clarity on responsibilities, documentation, and service levels across geographies.",
+      bullets: [
+        "Document checklists",
+        "Audit trail for key actions",
+        "Service-level transparency",
+      ],
+    },
+  ];
+
+  return (
+    <section id="features" className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <SectionTitle
+          eyebrow="Product"
+          title="Everything you need to source and execute globally"
+          subtitle="A portfolio lens on real estate—plus the local execution layer to close deals efficiently."
+        />
+
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          {features.map((f) => (
+            <FeatureCard key={f.title} {...f} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AssetManagement() {
+  const services = useMemo(
+    () =>
+      [
+        {
+          icon: Banknote,
+          title: "Rent & financials",
+          desc: "Rent collection, statements, expense tracking, and performance reporting.",
+        },
+        {
+          icon: Wrench,
+          title: "Maintenance & repairs",
+          desc: "Contractor coordination, preventive maintenance, and incident response.",
+        },
+        {
+          icon: FileText,
+          title: "Legal & compliance",
+          desc: "Lease administration, local compliance workflows, and documentation management.",
+        },
+        {
+          icon: ShieldCheck,
+          title: "Oversight & asset protection",
+          desc: "Inspections, risk monitoring, and value-preservation actions over time.",
+        },
+      ],
+    []
+  );
+
+  return (
+    <section id="asset" className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <SectionTitle
+          eyebrow="Asset management"
+          title="Optional full-service operations after you buy"
+          subtitle="Keep ownership simple: tenant relationship, rent, maintenance, legal, and oversight—handled consistently across markets."
+        />
+
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <Card className="rounded-2xl shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Building2 className="h-5 w-5" />
+                Owner dashboard
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border p-3">
+                  <div className="text-xs text-muted-foreground">Occupancy</div>
+                  <div className="mt-1 text-lg font-semibold">98% (YTD)</div>
+                </div>
+                <div className="rounded-2xl border p-3">
+                  <div className="text-xs text-muted-foreground">Net yield (est.)</div>
+                  <div className="mt-1 text-lg font-semibold">6.0%</div>
+                </div>
+                <div className="rounded-2xl border p-3">
+                  <div className="text-xs text-muted-foreground">Open tickets</div>
+                  <div className="mt-1 text-lg font-semibold">2</div>
+                </div>
+                <div className="rounded-2xl border p-3">
+                  <div className="text-xs text-muted-foreground">Lease renewal</div>
+                  <div className="mt-1 text-lg font-semibold">In 45 days</div>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-2xl border bg-background p-3">
+                <div className="text-sm font-medium">Typical monthly workflow</div>
+                <div className="mt-3 grid gap-2">
+                  {[
+                    "Collect rent & reconcile",
+                    "Approve/coordinate maintenance",
+                    "Update compliance documents",
+                    "Review performance report",
+                  ].map((t) => (
+                    <div key={t} className="flex items-center gap-2 rounded-xl border px-3 py-2">
+                      <Check className="h-4 w-4" />
+                      <span className="text-sm">{t}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="grid gap-4">
+            {services.map((s) => (
+              <Card key={s.title} className="rounded-2xl shadow-sm">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-background">
+                      <s.icon className="h-5 w-5" />
+                    </span>
+                    {s.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <p className="text-sm text-muted-foreground">{s.desc}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SocialProof() {
+  const quotes = [
+    {
+      name: "Family office partner",
+      quote:
+        "We needed consistent cross-market screening and a reliable execution layer—this finally made global real estate manageable.",
+    },
+    {
+      name: "HNW investor",
+      quote:
+        "The value is staying with me after closing: rental ops, reporting, and an easy path to exit when timing is right.",
+    },
+    {
+      name: "Broker network member",
+      quote:
+        "Higher-intent clients, cleaner documentation, and faster closes. We spend less time qualifying and more time transacting.",
+    },
+  ];
+
+  return (
+    <section className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <SectionTitle
+          eyebrow="Trust"
+          title="Built for serious investors and real-world transactions"
+          subtitle="We align incentives across investors, brokers, and operators to reduce friction and protect the asset."
+        />
+
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {quotes.map((q, i) => (
+            <motion.div
+              key={q.name}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.35, delay: i * 0.05 }}
+            >
+              <Card className="rounded-2xl h-full">
+                <CardContent className="pt-6">
+                  <p className="text-sm text-foreground/90">“{q.quote}”</p>
+                  <div className="mt-4 text-xs text-muted-foreground">— {q.name}</div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="mt-10 grid gap-3 sm:grid-cols-3">
+          <Stat value="Standardized" label="Comparable metrics across countries" />
+          <Stat value="Aligned" label="Origination + management incentives" />
+          <Stat value="Repeatable" label="Buy, rent, and exit in a loop" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Pricing() {
+  return (
+    <section id="pricing" className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <SectionTitle
+          eyebrow="Pricing"
+          title="Simple access, flexible services"
+          subtitle="Choose the level of support you want—discovery only, acquisition support, or full lifecycle management."
+        />
+
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <PricingCard
+            name="Explorer"
+            price="€0"
+            note="Join the waitlist"
+            features={[
+              "Goal-based discovery",
+              "Market intelligence snapshots",
+              "Shortlists & saved strategies",
+            ]}
+            cta="Get early access"
+          />
+          <PricingCard
+            name="Investor"
+            price="Custom"
+            note="Per transaction + services"
+            highlight
+            features={[
+              "Broker/seller introductions",
+              "Execution coordination workflows",
+              "Due diligence readiness checklists",
+              "Deal pipeline and documentation",
+            ]}
+            cta="Request access"
+          />
+          <PricingCard
+            name="Managed"
+            price="Custom"
+            note="Asset management add-on"
+            features={[
+              "Tenant relationship management",
+              "Rent & financial reporting",
+              "Maintenance & repairs coordination",
+              "Compliance and inspections",
+              "Exit planning and resale listing",
+            ]}
+            cta="Talk to us"
+          />
+        </div>
+
+        <div className="mt-8 rounded-3xl border bg-background/60 p-6">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <div>
+              <div className="text-base font-semibold tracking-tight">How we make money</div>
+              <div className="text-sm text-muted-foreground">
+                We earn a share of the broker commission when we introduce qualified investors, and optional fees for asset management.
+              </div>
+            </div>
+            <Button className="rounded-2xl">
+              See an example fee structure
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FAQ() {
+  return (
+    <section id="faq" className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <SectionTitle
+          eyebrow="FAQ"
+          title="Common questions"
+          subtitle="Short answers for investors and partners."
+        />
+
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <Card className="rounded-2xl">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <ChevronDown className="h-4 w-4" />
+                Investor questions
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="i1">
+                  <AccordionTrigger>Are you a broker?</AccordionTrigger>
+                  <AccordionContent>
+                    No. We connect investors with vetted local brokers/sellers and provide workflow support, intelligence, and optional asset management.
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="i2">
+                  <AccordionTrigger>How do you vet properties and partners?</AccordionTrigger>
+                  <AccordionContent>
+                    We standardize screening criteria across markets (returns, liquidity, operational friction) and verify partner track records and service levels.
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="i3">
+                  <AccordionTrigger>Do you manage the property after purchase?</AccordionTrigger>
+                  <AccordionContent>
+                    Yes—optionally. We can manage tenant relationship, rent collection, repairs, compliance, and ongoing oversight, depending on the market.
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="i4">
+                  <AccordionTrigger>Can I resell through the platform?</AccordionTrigger>
+                  <AccordionContent>
+                    Yes. You can list for sale and leverage our market intelligence and broker execution network to optimize timing and reduce friction.
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <ChevronDown className="h-4 w-4" />
+                Partner questions
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="p1">
+                  <AccordionTrigger>Why would brokers join?</AccordionTrigger>
+                  <AccordionContent>
+                    We deliver high-intent investors, reduce qualification time, improve documentation readiness, and support faster closes.
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="p2">
+                  <AccordionTrigger>How does compensation work?</AccordionTrigger>
+                  <AccordionContent>
+                    When a transaction closes from our introduction, we receive an agreed share of the broker commission; asset management is priced separately.
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="p3">
+                  <AccordionTrigger>Do you support local operators?</AccordionTrigger>
+                  <AccordionContent>
+                    Yes. We work with local property managers and service providers to deliver consistent workflows, reporting, and quality control.
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LeadCapture() {
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("Investor");
+
+  return (
+    <section className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <div className="rounded-3xl border bg-background/60 p-6 md:p-10">
+          <div className="grid gap-8 md:grid-cols-2 md:items-center">
+            <div>
+              <h3 className="text-xl md:text-2xl font-semibold tracking-tight">Request early access</h3>
+              <p className="mt-2 text-sm md:text-base text-muted-foreground">
+                Tell us your strategy and we’ll invite you as we open markets and partner coverage.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Badge variant="outline" className="rounded-full">Discovery</Badge>
+                <Badge variant="outline" className="rounded-full">Execution</Badge>
+                <Badge variant="outline" className="rounded-full">Asset management</Badge>
+                <Badge variant="outline" className="rounded-full">Resale</Badge>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex gap-2">
+                <Button
+                  variant={role === "Investor" ? "default" : "secondary"}
+                  className="rounded-2xl"
+                  onClick={() => setRole("Investor")}
+                >
+                  I’m an investor
+                </Button>
+                <Button
+                  variant={role === "Partner" ? "default" : "secondary"}
+                  className="rounded-2xl"
+                  onClick={() => setRole("Partner")}
+                >
+                  I’m a partner
+                </Button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Input
+                  className="rounded-2xl"
+                  placeholder="Email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <Button className="rounded-2xl" disabled={!email.includes("@")}>
+                  Request access
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                By requesting access, you agree to receive product updates. Unsubscribe anytime.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer({ onJump }) {
+  return (
+    <footer className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-2">
+            <div className="h-9 w-9 rounded-2xl border bg-background flex items-center justify-center">
+              <Globe className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-semibold tracking-tight">{brand.name}</div>
+              <div className="text-xs text-muted-foreground">Global real-estate portfolios</div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: "how", label: "How it works" },
+              { id: "features", label: "Product" },
+              { id: "asset", label: "Asset management" },
+              { id: "pricing", label: "Pricing" },
+              { id: "faq", label: "FAQ" },
+            ].map((l) => (
+              <Button key={l.id} variant="ghost" className="rounded-xl" onClick={() => onJump(l.id)}>
+                {l.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-2 md:flex-row md:items-center md:justify-between text-xs text-muted-foreground">
+          <div>© {new Date().getFullYear()} {brand.name}. All rights reserved.</div>
+          <div className="flex gap-4">
+            <a className="hover:text-foreground" href="#">Privacy</a>
+            <a className="hover:text-foreground" href="#">Terms</a>
+            <a className="hover:text-foreground" href="#">Contact</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default function App() {
+  const onJump = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <TopNav onJump={onJump} />
+      <Hero onJump={onJump} />
+      <HowItWorks />
+      <Product />
+      <AssetManagement />
+      <SocialProof />
+      <Pricing />
+      <FAQ />
+      <LeadCapture />
+      <Footer onJump={onJump} />
+    </div>
+  );
+}
